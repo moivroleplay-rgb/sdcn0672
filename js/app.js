@@ -46,22 +46,46 @@
     el.addEventListener('click', () => activateTab(el.dataset.goto, true));
   });
 
-  // Render Notes tab from site.notes
-  const notesGrid = $('#notes-grid');
-  if (notesGrid && Array.isArray(site.notes)) {
-    for (const note of site.notes) {
-      const card = document.createElement('article');
-      card.className = 'note-card';
-      card.innerHTML = `
-        <span class="note-tag">${note.tag || site.year}</span>
-        <h3>${note.title || ''}</h3>
-        <p>${note.text || ''}</p>
-      `;
-      notesGrid.append(card);
-    }
+  const envelope = $('#envelope');
+  const reader = $('#letter-reader');
+  const page = $('#letter-page');
+  const line = $('#letter-progress');
+  envelope.querySelector('.env-insert').textContent = page.firstElementChild.textContent;
+  let openTimer;
+  function resetLetter() {
+    clearTimeout(openTimer);
+    envelope.classList.remove('opened');
+    if (reader.open) reader.close();
   }
+  function readingProgress() {
+    const travel = page.scrollHeight - page.clientHeight;
+    const value = travel ? Math.min(1, Math.max(0, page.scrollTop / travel)) : 1;
+    line.style.transform = 'scaleX(' + value + ')';
+  }
+  envelope.addEventListener('click', () => {
+    if (envelope.classList.contains('opened')) return;
+    envelope.classList.add('opened');
+    openTimer = setTimeout(() => {
+      if (activeTabId !== 'mektup') return;
+      reader.showModal();
+      page.scrollTop = 0;
+      page.focus({preventScroll:true});
+      readingProgress();
+      Scene3D.setPaused(true);
+    }, reduceMotion ? 0 : 800);
+  });
+  page.addEventListener('scroll', readingProgress, {passive:true});
+  new ResizeObserver(readingProgress).observe(page);
+  $('#letter-close').addEventListener('click', () => reader.close());
+  reader.addEventListener('close', () => {
+    envelope.classList.remove('opened');
+    if (activeTabId === 'mektup') {
+      Scene3D.setPaused(false);
+      envelope.focus({preventScroll:true});
+    }
+  });
 
-  // Lightweight desktop-only 3D tilt for glass & note cards + 3D parallax on Home photo backdrop
+  // Lightweight desktop-only 3D tilt for glass cards + 3D parallax on Home photo backdrop
   const homeBgPlane = $('#home-bg-plane');
   if (homeBgPlane && !reduceMotion) {
     addEventListener('pointermove', (e) => {
@@ -100,7 +124,7 @@
   }
 
   if (!isTouch && !reduceMotion) {
-    document.querySelectorAll('.glass-card, .note-card').forEach((card) => {
+    document.querySelectorAll('.glass-card').forEach((card) => {
       card.addEventListener('pointermove', (e) => {
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
@@ -178,6 +202,7 @@
   let activeTabId = 'home';
   function activateTab(id, pushHash = false) {
     if (!tabButtons.has(id)) id = 'home';
+    if (id !== 'mektup') resetLetter();
     activeTabId = id;
     document.body.dataset.tab = id;
 

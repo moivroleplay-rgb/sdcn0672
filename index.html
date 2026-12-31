@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#08091a">
   <title>Sen ve Ben · 2027</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/app.css?v=1798731095172">
+  <link rel="stylesheet" href="css/app.css?v=1798732713778">
   <link rel="stylesheet" href="css/album.css?v=20261231183125722">
+  <link rel="stylesheet" href="assets/fonts/letter.css">
 </head>
 <body>
   <div id="album-night" aria-hidden="true"></div>
@@ -30,7 +31,7 @@
       <div class="hero-copy">
         <div id="hero-eyebrow" class="eyebrow">2027</div>
         <h1 id="hero-title">Sen <em>ve</em> Ben</h1>
-        <p id="hero-lead">Anılar, notlar ve birlikte biriktireceğimiz her şey tek bir yerde.</p>
+        <p id="hero-lead">Anılar, mektubum ve birlikte biriktireceğimiz her şey tek bir yerde.</p>
       </div>
 
       <div class="quick-grid">
@@ -40,10 +41,10 @@
           <p class="card-desc">3D derinlikli fotoğraf sahnesinde en güzel kareler.</p>
         </button>
 
-        <button type="button" class="glass-card" data-goto="notlar">
-          <div class="card-kicker">02 · ALAN</div>
-          <div class="card-title"><span>Notlar</span><span>→</span></div>
-          <p class="card-desc">Küçük notlar, planlar ve eklenecek yeni bölümler.</p>
+        <button type="button" class="glass-card" data-goto="mektup">
+          <div class="card-kicker">02 · MEKTUP</div>
+          <div class="card-title"><span>Mektup</span><span>→</span></div>
+          <p class="card-desc">Sana yazdığım satırlar.</p>
         </button>
         <button type="button" class="glass-card" data-goto="2026-2027">
           <div class="card-kicker">03 · GECE YARISI</div>
@@ -70,15 +71,27 @@
       <div id="album-lines" role="group" aria-label="İplere asılı fotoğraflar"></div>
     </section>
 
-    <!-- NOTLAR SEKMESİ -->
-    <section id="panel-notlar" class="panel" role="tabpanel" aria-label="Notlar" hidden>
-      <header class="section-head">
-        <div class="eyebrow">NOTLAR · PLANLAR</div>
-        <h2>Küçük <em>Notlar</em></h2>
-        <p>Yeni sekmeler ve içerikler ekledikçe burası genişleyecek.</p>
-      </header>
-
-      <div id="notes-grid" class="notes-grid"></div>
+    <!-- MEKTUP -->
+    <section id="panel-mektup" class="panel" role="tabpanel" aria-label="Mektup" hidden>
+      <h2 class="letter-for">Sude’ye</h2>
+      <button id="envelope" type="button" aria-label="Sude’ye yazılan mektubu aç" aria-haspopup="dialog" aria-controls="letter-reader" aria-describedby="letter-hint">
+        <span class="env-lining" aria-hidden="true"></span>
+        <span class="env-insert" aria-hidden="true"></span>
+        <span class="env-fold" aria-hidden="true"></span>
+        <span class="env-lid" aria-hidden="true"></span>
+        <svg class="env-leaves" viewBox="0 0 480 300" aria-hidden="true">
+          <defs>
+            <g id="olive">
+              <path d="M22 229Q53 280 150 280M36 247Q50 248 60 226M59 263Q83 257 98 235M85 272Q103 269 133 250" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M25 234Q8 223 15 203Q29 212 25 234M39 246Q31 227 44 215Q48 235 39 246M50 239Q53 219 72 218Q67 232 50 239M66 261Q61 242 80 231Q78 245 66 261M77 253Q87 231 115 229Q103 244 77 253M97 269Q113 242 141 249Q128 260 97 269M108 277Q125 258 153 265Q135 276 108 277M47 255Q21 255 17 241Q35 240 47 255M71 267Q47 277 32 262Q55 259 71 267M97 275Q77 294 54 280Q74 273 97 275M137 280Q116 297 93 286Q112 278 137 280"/>
+              <circle cx="153" cy="254" r="2"/><circle cx="165" cy="279" r="2.5"/><circle cx="28" cy="212" r="2.5"/>
+            </g>
+          </defs>
+          <use href="#olive"/><use href="#olive" transform="translate(480 0) scale(-1 1)"/>
+        </svg>
+        <span class="wax" aria-hidden="true">S</span>
+      </button>
+      <p id="letter-hint">Mektubu okumak için zarfa dokun.</p>
     </section>
     <section id="panel-2026-2027" class="panel" role="tabpanel" aria-label="2026-2027" hidden>
       <div class="midnight">
@@ -111,6 +124,28 @@
   <dialog id="lightbox" aria-label="Büyütülmüş anı">
     <button id="close-lightbox" class="circle-btn close-btn" type="button" aria-label="Kapat">×</button>
     <div class="album-image"><img alt=""></div>
+  <dialog id="letter-reader" aria-labelledby="letter-name">
+    <div class="letter-tools">
+      <span id="letter-name">Sude’ye</span>
+      <button id="letter-close" type="button" aria-label="Mektubu kapat">×</button>
+      <span id="letter-progress" aria-hidden="true"></span>
+    </div>
+    <article id="letter-page" tabindex="0" aria-label="Mektup metni">
+      <p>Hayatıma çok kısa bir süre önce girdin ama sanki seni yıllardır tanıyormuşum gibi hissediyorum. Bazen düşünüyorum da insanın hayatına birinin girmesi, bütün düşüncelerini, hayallerini, geleceğe bakışını bu kadar kısa sürede nasıl değiştirebilir? Ben bunun cevabını seninle öğrendim. Seni tanımadan önce böyle hissedebileceğimi, bir insana bu kadar kısa sürede bu kadar bağlanabileceğimi, onu günümün en güzel parçası haline getirebileceğimi gerçekten bilmiyordum. Meğer insan bazen hiç beklemediği bir anda, hiç hesapta yokken hayatının en güzel hikayesine başlayabiliyormuş. Benim hikayem de seninle başladı.</p>
+      <p>Bu kısa süre içerisinde bana kendimde bile fark etmediğim o kadar güzel şey kattın ki… Bazen tek bir mesajınla bütün günümün güzelleşmesine, sesini duyduğumda içimde tarifsiz bir mutluluk oluşmasına, seni düşünürken istemsizce gülümsememe sebep oldun. Belki sen bunların ne kadar büyük şeyler olduğunun farkında bile değilsin ama benim için hepsi çok değerli. Gün içerisinde ne yaşarsam yaşayayım, aklımın bir köşesinde hep sen varsın. Güzel bir şey olduğunda ilk sana anlatmak istiyorum, canım sıkkın olduğunda sesini duymak istiyorum, bir hayal kurduğumda o hayalin içerisinde seni görmek istiyorum. Çünkü artık geleceği düşündüğümde kendimi tek başıma hayal etmiyorum.</p>
+      <p>Biliyor musun, bazen oturup hayallerimizi düşünüyorum. Bir gün bütün bu konuşmalarımızın, birbirimize anlattığımız hayallerin, kurduğumuz planların gerçek olacağını düşünüyorum. Belki bugün birbirimize uzaktan sarılmak zorundayız, belki bazen özlemekten başka elimizden hiçbir şey gelmiyor ama ben bir gün bunların hepsinin geride kalacağına inanıyorum. Bir gün mesafelerin hiçbir anlamının kalmadığı, sabah uyandığımda ilk gördüğüm kişinin sen olduğun, gece uyumadan önce son kez sana sarılabildiğim bir hayat istiyorum. Birlikte kahvaltı yaptığımız, saçma sapan şeylere güldüğümüz, bazen tartışıp bazen birbirimize naz yaptığımız, yorulduğumuzda birbirimize sığındığımız bir hayat… Hatta bir gün dönüp bugünleri hatırlayıp iyi ki vazgeçmemişiz diyeceğimiz bir hayat.</p>
+      <p>Kim bilir, belki bugün kurduğumuz bu hayallerin sonunda gerçekten bir evlilik hikayesi vardır. Bir gün aynı evin içerisinde, aynı soyadının altında, aynı hayatın içerisinde olacağımız günleri düşünmek bile beni mutlu etmeye yetiyor. Ben seninle sadece güzel günleri yaşamak istemiyorum. Zor günlerinde de yanında olmak, yorulduğunda omuz olmak, düştüğünde elinden tutmak, bazen hiçbir şey söylemeden sadece sana sarılmak istiyorum. Herkesin hayatında iyi günler olur ama ben senin kötü günlerinde de yanında kalmak istiyorum. Çünkü benim için sevmek sadece mutlu olduğumuz zamanlarda birbirimize güzel sözler söylemek değil, her şeye rağmen birbirimizi seçebilmek demek.</p>
+      <p>Bir de o otogara bindiğim günü düşünüyorum… İnan bana, oraya giderken içimdeki heyecanı hâlâ dün gibi hatırlıyorum. Seni görecek olmanın, sana kavuşacak olmanın verdiği mutluluğu tarif etmem gerçekten çok zor. Sanki dünyadaki bütün heyecanlar bir anda içimde toplanmıştı. Ama dönüş vakti geldiğinde yaşadığım üzüntüyü de unutamıyorum. Oradan ayrılırken içimde kalan o burukluk, sana biraz daha sarılabilmek için zamanı durdurma isteğim… İnsan birinin yanında kendisini bu kadar mutlu hissedince ayrılmak gerçekten çok zor oluyormuş. O gün anladım ki ben sadece seni görmek istemiyorum, ben senin yanında olmak, seninle vakit geçirmek, seninle biriktirdiğim anıları çoğaltmak istiyorum. Bir daha vedalaşırken içimde o kadar büyük bir özlem taşımak istemiyorum. Çünkü benim en büyük isteğim artık vedalaşmak değil, seninle aynı hayata uyanmak.</p>
+      <p>Sana bazen ne kadar çok sevdiğimi kelimelerle anlatmaya çalışıyorum ama ne söylesem eksik kalıyor gibi hissediyorum. Çünkü içimde sana karşı olan şey birkaç güzel cümleye sığmayacak kadar büyük. Belki her zaman doğru kelimeleri bulamayacağım, belki bazen kendimi anlatmakta zorlanacağım ama şunu hiçbir zaman unutmanı istemiyorum: Sen benim için sıradan biri değilsin. Hayatıma girip birkaç güzel gün yaşatıp geçecek biri de değilsin. Ben seni hayatımda tutmak, seninle büyümek, seninle değişmek, seninle yaşlanmak istiyorum.</p>
+      <p>İleride birlikte geçireceğimiz o kadar çok günümüz olsun istiyorum ki… Birlikte ilk evimize çıkalım, evimizin eksiklerini beraber tamamlayalım, bazen küçücük şeylerden mutlu olalım. Birlikte fotoğraflarımız biriksin, gittiğimiz yerlerin anıları olsun, yıllar sonra eski mesajlarımızı okuyup birbirimize gülelim. Belki bir gün bugün yazdığım bu mesajı bile açıp okuyalım ve ne kadar güzel başlamışız diyelim. Ben o günü gerçekten görmek istiyorum.</p>
+      <p>Senden tek isteğim, ne olursa olsun sevgimden şüphe etmemen. Bazen mesafeler olur, bazen özlem ağır gelir, bazen hayat istediğimiz gibi gitmez ama ben seninle kurduğum hayallerden kolay kolay vazgeçmek istemiyorum. Her gün yeniden seni seçmek, her gün yeniden sana âşık olmak, her gün sana iyi ki demek istiyorum.</p>
+      <p>İyi ki hayatıma girdin, iyi ki seni tanımışım, iyi ki yollarımız kesişmiş. İyi ki o mesajları atmışız, iyi ki birbirimizi merak etmişiz, iyi ki birbirimize bu kadar yaklaşmışız. Senin hayatımda olman benim için gerçekten çok kıymetli. Bazen sadece var olduğunu bilmek bile yetiyor bana. Umarım sana hissettirdiğim sevginin küçücük bir kısmını bile her gün hissedebilirsin. Umarım hiçbir zaman kendini sevgisiz, değersiz ya da yalnız hissetmezsin. Çünkü benim gözümde çok değerlisin ve bunu sana sadece sözlerimle değil, davranışlarımla da göstermek istiyorum.</p>
+      <p>Belki henüz yolun çok başındayız ama ben bu yolun sonunu seninle görmek istiyorum. Başlangıcımız ne kadar güzelse devamımız da öyle olsun istiyorum. Birbirimizin en güzel tesadüfü, en güvenli limanı ve en büyük şansı olalım istiyorum.</p>
+      <p>Seni tahmin edebileceğinden çok daha fazla seviyorum. İyi ki varsın, iyi ki benim hayatımdasın. Ve umarım bir gün sana bugün yazdığım bütün bu cümleleri gözlerinin içine bakarak, elini tutarak söyleyebilirim. O gün geldiğinde de sana yine aynı şeyi söyleyeceğim:</p>
+      <p>Ben seni bugün de seçerdim, yarın da seçeceğim. Hayatımın geri kalanında da hep senin yanında olmak isteyeceğim. Seni çok seviyorum sevgilim. ❤️</p>
+    </article>
+  </dialog>
+
     <footer>
       <button id="modal-prev" class="circle-btn" type="button" aria-label="Önceki anı">←</button>
       <span id="lightbox-count" class="counter"></span>
@@ -118,12 +153,12 @@
     </footer>
   </dialog>
 
-  <script src="config/site-config.js?v=20261231183125722"></script>
+  <script src="config/site-config.js?v=1798732713778"></script>
   <script src="config/photos.js?v=20261231183125722"></script>
-  <script src="js/scene3d.js?v=20261231183125722"></script>
+  <script src="js/scene3d.js?v=1798732713778"></script>
   <script src="js/album.js?v=20261231183125722"></script>
   <script src="js/kalbimmm.js?v=20261231183125722"></script>
-  <script src="js/app.js?v=1798731095172"></script>
+  <script src="js/app.js?v=1798732713778"></script>
 </body>
 </html>
 

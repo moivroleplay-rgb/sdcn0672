@@ -20,27 +20,9 @@ const site = {
   tabs: [
     { id: 'home', label: 'Başlangıç', icon: '✦' },
     { id: 'anilar', label: 'Anılar', icon: '◈' },
-    { id: 'notlar', label: 'Notlar', icon: '✎' },
+    { id: 'mektup', label: 'Mektup', icon: '✉' },
     { id: '2026-2027', label: '2026-2027', icon: '✧' },
     { id: 'kalbimmm', label: 'Kalbimmm', icon: '♥' }
-  ],
-  // Notlar sekmesindeki kartlar (dilediğiniz gibi düzenleyebilirsiniz)
-  notes: [
-    {
-      tag: '2027',
-      title: 'Yeni Başlangıçlar',
-      text: 'Bu alan sekme sekme büyüyecek. İstediğimiz zaman yeni bölümler, şarkılar veya planlar ekleyebiliriz.'
-    },
-    {
-      tag: 'PLAN',
-      title: 'Birlikte Yapılacaklar',
-      text: 'Yeni yerler keşfetmek, daha çok fotoğraf biriktirmek ve her anın tadını çıkarmak.'
-    },
-    {
-      tag: 'YAKINDA',
-      title: 'Yeni Sekmeler',
-      text: 'Müzik listesi, özel tarihler veya mekan haritası gibi yeni sekmeler buraya kolayca eklenebilir.'
-    }
   ],
   fade: 500,
   speed: 1,
