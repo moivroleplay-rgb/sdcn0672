@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#08091a">
   <title>Sen ve Ben · 2027</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/app.css?v=1798732713778">
-  <link rel="stylesheet" href="css/album.css?v=20261231183125722">
+  <link rel="stylesheet" href="css/app.css?v=20261231190936677">
+  <link rel="stylesheet" href="css/album.css?v=20261231190936677">
   <link rel="stylesheet" href="assets/fonts/letter.css">
 </head>
 <body>
@@ -109,7 +109,10 @@
     <!-- KALBİMMM SEKMESİ -->
     <section id="panel-kalbimmm" class="panel" role="tabpanel" aria-label="Kalbimmm" hidden>
       <div class="kalbimmm-stage">
-        <canvas id="kalbimmm-canvas" aria-label="Çiçekler, mavi kalp ve koddan oluşan anı animasyonu"></canvas>
+        <div class="kalbimmm-viewport">
+          <video id="kalbimmm-video" src="assets/kalbimmm.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Nefes alan çiçekler ve mavi kalp animasyonu"></video>
+          <canvas id="kalbimmm-canvas" aria-hidden="true"></canvas>
+        </div>
         <div class="kalbimmm-hud">
           <span id="kalbimmm-status" class="kalbimmm-status">// nefes alan çiçekler · mavi kalp</span>
           <div class="kalbimmm-actions">
@@ -153,12 +156,12 @@
     </footer>
   </dialog>
 
-  <script src="config/site-config.js?v=1798732713778"></script>
-  <script src="config/photos.js?v=20261231183125722"></script>
-  <script src="js/scene3d.js?v=1798732713778"></script>
-  <script src="js/album.js?v=20261231183125722"></script>
-  <script src="js/kalbimmm.js?v=20261231183125722"></script>
-  <script src="js/app.js?v=1798732713778"></script>
+  <script src="config/site-config.js?v=20261231190936677"></script>
+  <script src="config/photos.js?v=20261231190936677"></script>
+  <script src="js/scene3d.js?v=20261231190936677"></script>
+  <script src="js/album.js?v=20261231190936677"></script>
+  <script src="js/kalbimmm.js?v=20261231190936677"></script>
+  <script src="js/app.js?v=20261231190936677"></script>
 </body>
 </html>
 
