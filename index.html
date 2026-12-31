@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#08091a">
   <title>Sen ve Ben · 2027</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/app.css?v=20261231174947314">
+  <link rel="stylesheet" href="css/app.css?v=20261231175300646">
 </head>
 <body>
   <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -48,19 +48,47 @@
 
     <!-- ANILAR SEKMESİ -->
     <section id="panel-anilar" class="panel" role="tabpanel" aria-label="Anılar" hidden>
-      <header class="section-head">
+      <div class="anilar-backdrop" aria-hidden="true">
+        <div class="bokeh b1"></div>
+        <div class="bokeh b2"></div>
+        <div class="bokeh b3"></div>
+      </div>
+
+      <header class="section-head anilar-head">
         <div id="anilar-year" class="eyebrow">2027</div>
         <h2 id="anilar-title">Bizim <em>Anılarımız</em></h2>
         <p id="anilar-sub"></p>
       </header>
 
-      <div id="gallery-3d" class="gallery-3d" aria-label="3D Anı Galerisi"></div>
+      <div class="string-stage" id="string-stage" aria-label="İpte sallanan 3D anı galerisi">
+        <svg class="rope-svg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ropeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b6248" stop-opacity="0.3"/>
+              <stop offset="20%" stop-color="#d8a87c" stop-opacity="0.92"/>
+              <stop offset="50%" stop-color="#fae0b8" stop-opacity="1"/>
+              <stop offset="80%" stop-color="#d8a87c" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#8b6248" stop-opacity="0.3"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0,24 Q 600,98 1200,24" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="5"/>
+          <path d="M 0,20 Q 600,94 1200,20" fill="none" stroke="url(#ropeGrad)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M 0,20 Q 600,94 1200,20" fill="none" stroke="rgba(255,244,225,0.48)" stroke-width="1" stroke-dasharray="6 8"/>
+        </svg>
+        <div class="fairy-lights" id="fairy-lights" aria-hidden="true"></div>
+        <div id="gallery-3d" class="hanging-track"></div>
+      </div>
 
       <div class="gallery-controls">
         <button id="prev-mem" class="circle-btn" type="button" aria-label="Önceki anı">←</button>
-        <div id="gallery-count" class="counter" aria-live="polite">01 / 01</div>
+        <div class="gallery-meta">
+          <div id="gallery-count" class="counter" aria-live="polite">01 / 01</div>
+          <div class="swipe-tip">İpi kaydır · Büyütmek için dokun</div>
+        </div>
         <button id="next-mem" class="circle-btn" type="button" aria-label="Sonraki anı">→</button>
       </div>
+
+      <div id="mem-dots" class="mem-dots" aria-label="Hızlı anı seçimi"></div>
     </section>
 
     <!-- NOTLAR SEKMESİ -->
@@ -97,10 +125,10 @@
     </footer>
   </dialog>
 
-  <script src="config/site-config.js?v=20261231174947314"></script>
-  <script src="config/photos.js?v=20261231174947314"></script>
-  <script src="js/scene3d.js?v=20261231174947314"></script>
-  <script src="js/app.js?v=20261231174947314"></script>
+  <script src="config/site-config.js?v=20261231175300646"></script>
+  <script src="config/photos.js?v=20261231175300646"></script>
+  <script src="js/scene3d.js?v=20261231175300646"></script>
+  <script src="js/app.js?v=20261231175300646"></script>
 </body>
 </html>
 

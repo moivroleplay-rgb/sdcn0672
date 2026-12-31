@@ -201,7 +201,59 @@
   // Tab Router (always starts on 'home' unless hash specifies a valid tab)
   const midnight = Date.parse('2027-01-01T00:00:00+03:00');
   let timer27, request27, unlocked=false;
+  function celebrate27(box,clock){
+          clock.textContent='Mutlu yıllar, Sude!';
+          
+          box.classList.add('together');
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            for(let i=0;i<60;i++){
+              const spark=document.createElement('i'),angle=i*2.4,r=90+Math.random()*180;
+              box.append(spark);
+              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{delay:850,fill:"none",duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
+            }
+          }
+  }
+  // Temporary local preview
+  const scene27=$('.midnight');
+  const previewButton=document.createElement('button');
+  previewButton.type='button';
+  previewButton.className='preview27';
+  scene27.append(previewButton);
+  let preview,interval27;
+  function stopPreview(){
+    clearInterval(interval27);
+    preview?.remove();
+    preview=null;
+    previewButton.textContent='▷  Animasyonu test et · 5 sn';
+  }
+  stopPreview();
+  previewButton.onclick=()=>{
+    if(preview){stopPreview();return}
+    const copy=scene27.cloneNode(true);
+    copy.querySelectorAll('button,i').forEach(el=>el.remove());
+    copy.classList.remove('together');
+    copy.classList.add('simulation27');
+    copy.querySelector('#yarn').id='test-yarn';
+    copy.querySelectorAll('use').forEach(el=>el.setAttribute('href','#test-yarn'));
+    const clock=copy.querySelector('#clock27');
+    clock.removeAttribute('id');
+    clock.className='testClock27';
+    preview=copy;
+    scene27.append(copy);
+    previewButton.textContent='Testi kapat';
+    const end=performance.now()+5000;
+    function play(){
+      const left=Math.ceil((end-performance.now())/1000);
+      if(left>0){clock.textContent='Test · 00 : 00 : 0'+left;return}
+      clearInterval(interval27);
+      celebrate27(copy,clock);
+      previewButton.textContent='Gerçek zamana dön';
+    }
+    interval27=setInterval(play,80);
+    play();
+  };
   async function sync27(){
+    stopPreview();
     clearTimeout(timer27);
     request27?.abort();
     if(activeTabId!=='2026-2027'||document.hidden||unlocked)return;
@@ -223,16 +275,8 @@
         const seconds=Math.ceil(remaining/1000);
         if(remaining<=0){
           unlocked=true;
-          clock.textContent='Mutlu yıllar, Sude!';
-          const box=$('.midnight');
-          box.classList.add('together');
-          if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-            for(let i=0;i<60;i++){
-              const spark=document.createElement('i'),angle=i*2.4,r=90+Math.random()*180;
-              box.append(spark);
-              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{delay:850,fill:"none",duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
-            }
-          }
+          stopPreview();
+          celebrate27($('.midnight'),clock);
           return;
         }
         if(elapsed>=60000&&remaining>15000){sync27();return}
