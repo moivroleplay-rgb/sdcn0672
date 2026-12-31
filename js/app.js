@@ -137,47 +137,7 @@
             }
           }
   }
-  // Temporary local preview
-  const scene27=$('.midnight');
-  const previewButton=document.createElement('button');
-  previewButton.type='button';
-  previewButton.className='preview27';
-  scene27.append(previewButton);
-  let preview,interval27;
-  function stopPreview(){
-    clearInterval(interval27);
-    preview?.remove();
-    preview=null;
-    previewButton.textContent='▷  Animasyonu test et · 5 sn';
-  }
-  stopPreview();
-  previewButton.onclick=()=>{
-    if(preview){stopPreview();return}
-    const copy=scene27.cloneNode(true);
-    copy.querySelectorAll('button,i').forEach(el=>el.remove());
-    copy.classList.remove('together','approach27');
-    copy.classList.add('simulation27');
-    copy.querySelector('#yarn').id='test-yarn';
-    copy.querySelectorAll('use').forEach(el=>el.setAttribute('href','#test-yarn'));
-    const clock=copy.querySelector('#clock27');
-    clock.removeAttribute('id');
-    clock.className='testClock27';
-    preview=copy;
-    scene27.append(copy);
-    previewButton.textContent='Testi kapat';
-    const end=performance.now()+5000;
-    function play(){
-      const left=Math.ceil((end-performance.now())/1000);
-      if(left<=1)copy.classList.add('approach27');if(left>0){clock.textContent='Test · 00 : 00 : 0'+left;return}
-      clearInterval(interval27);
-      celebrate27(copy,clock);
-      previewButton.textContent='Gerçek zamana dön';
-    }
-    interval27=setInterval(play,80);
-    play();
-  };
   async function sync27(){
-    stopPreview();
     clearTimeout(timer27);
     request27?.abort();
     if(activeTabId!=='2026-2027'||document.hidden||unlocked)return;
@@ -197,9 +157,8 @@
         const elapsed=performance.now()-start;
         const remaining=midnight-Date.now()-offset;
         const seconds=Math.ceil(remaining/1000);
-        if(remaining<=1000)scene27.classList.add('approach27');if(remaining<=0){
+        if(remaining<=0){
           unlocked=true;
-          stopPreview();
           celebrate27($('.midnight'),clock);
           return;
         }
