@@ -861,10 +861,10 @@ html:has(dialog[open]) {
 @media(max-width:600px){.tabs .tab-ico{display:none}.tabs .tab-btn{padding:10px 1.8vw;font-size:clamp(11px,3.2vw,14px);white-space:nowrap}}
 #panel-2026-2027{justify-content:center;text-align:center;padding:calc(76px + env(safe-area-inset-top)) 0 8px;overflow:hidden}
 .midnight{container-type:inline-size;position:relative;isolation:isolate;width:min(100vw,calc((100svh - 86px - env(safe-area-inset-top))*0.5625));aspect-ratio:9/16;overflow:hidden;background:linear-gradient(#e9e3f0,#fff2dd 39%,#ffcd94 79%,#97655f);border-radius:16px;box-shadow:0 12px 60px #06051caa}
-.winter,.spring{position:absolute;inset:0;background:url(../assets/midnight.png) center/100% 100%;transition:transform 1.2s cubic-bezier(.45,0,.2,1)}
+.winter,.spring{position:absolute;inset:0;background:url(../assets/midnight.png?v=sude27) center/100% 100%;transition:transform .95s cubic-bezier(.45,0,.2,1)}
 .winter{clip-path:inset(0 50% 0 0);transform:translateX(-5%)}
 .spring{clip-path:inset(0 0 0 50%);transform:translateX(5%)}
-.together > .spring,.together > .winter{transform:none}
+.approach27>.spring,.approach27>.winter,.together > .spring,.together > .winter{transform:none}
 .years{position:absolute;top:4%;display:flex;width:100%;justify-content:space-around;font:900 10cqw/1 Arial;color:#fff;-webkit-text-stroke:.6cqw #212840;text-shadow:0 3px 6px #17183366}
 .thread{position:absolute;top:11%;left:0;width:100%;fill:none;stroke-linecap:round;filter:drop-shadow(0 3px 2px #53112355)}
 .thread use{stroke-dasharray:1;animation:draw27 3s ease-in-out both}
@@ -880,12 +880,13 @@ html:has(dialog[open]) {
 
 .veil27,.embrace27{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .veil27{background:linear-gradient(90deg,transparent 44%,#fff5 47%,#fffbea 49.75%,white 50%,#fffbea 50.25%,#fff5 53%,transparent 56%);transform-origin:top;transition:transform .75s ease-in,opacity .75s}
-.together>.veil27{transform:scaleY(0);opacity:0}
+.approach27>.veil27,.together>.veil27{transform:scaleY(0);opacity:0}
 .embrace27{opacity:0;object-fit:cover}
-.together>.embrace27{opacity:1;transition:opacity .55s 1.15s ease-in-out}
-.together>.flash27{animation:reunion27 1.65s .78s both}
+.together>.embrace27{opacity:1;transition:none}
+.together>.flash27{animation:reunion27 1.65s -.48s both}
 @keyframes reunion27{0%,100%{opacity:0}35%,44%{opacity:1;transform:translate(-50%,-50%) scale(2.2)}}
 .midnight>.years b{transition:transform 1s 1.45s ease,opacity .65s 1.45s}
 .together>.years b:first-child{opacity:0;transform:translateY(-40%)}
 .together>.years b:last-child{transform:translateX(-25cqw)}
 @media(prefers-reduced-motion:reduce){.together>.flash27{animation:none}.veil27,.together>.embrace27,.midnight>.years b{transition:none}}
+

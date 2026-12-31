@@ -320,7 +320,7 @@
             for(let i=0;i<60;i++){
               const spark=document.createElement('i'),angle=i*2.4,r=90+Math.random()*180;
               box.append(spark);
-              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{delay:1450,fill:"none",duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
+              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{delay:30,fill:"none",duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
             }
           }
   }
@@ -342,7 +342,7 @@
     if(preview){stopPreview();return}
     const copy=scene27.cloneNode(true);
     copy.querySelectorAll('button,i').forEach(el=>el.remove());
-    copy.classList.remove('together');
+    copy.classList.remove('together','approach27');
     copy.classList.add('simulation27');
     copy.querySelector('#yarn').id='test-yarn';
     copy.querySelectorAll('use').forEach(el=>el.setAttribute('href','#test-yarn'));
@@ -355,7 +355,7 @@
     const end=performance.now()+5000;
     function play(){
       const left=Math.ceil((end-performance.now())/1000);
-      if(left>0){clock.textContent='Test · 00 : 00 : 0'+left;return}
+      if(left<=1)copy.classList.add('approach27');if(left>0){clock.textContent='Test · 00 : 00 : 0'+left;return}
       clearInterval(interval27);
       celebrate27(copy,clock);
       previewButton.textContent='Gerçek zamana dön';
@@ -384,7 +384,7 @@
         const elapsed=performance.now()-start;
         const remaining=midnight-Date.now()-offset;
         const seconds=Math.ceil(remaining/1000);
-        if(remaining<=0){
+        if(remaining<=1000)scene27.classList.add('approach27');if(remaining<=0){
           unlocked=true;
           stopPreview();
           celebrate27($('.midnight'),clock);
@@ -433,4 +433,5 @@
     activateTab(tabButtons.has(h) ? h : 'home', false);
   });
 })();
+
 
