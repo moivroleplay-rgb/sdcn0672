@@ -436,8 +436,9 @@ body[data-tab="anilar"]::before {
   position: absolute;
   top: 0;
   left: 50%;
-  margin-left: calc(var(--card-w, 260px) * -0.5);
-  width: var(--card-w, 260px);
+  --card-w: clamp(205px, 22vw, 258px);
+  margin-left: calc(var(--card-w) * -0.5);
+  width: var(--card-w);
   transform-style: preserve-3d;
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
   will-change: transform, opacity;
@@ -447,31 +448,31 @@ body[data-tab="anilar"]::before {
 .hang-slot[data-pos="0"] {
   z-index: 12;
   opacity: 1;
-  transform: translate3d(0, 46px, 46px) scale(1);
+  transform: translate3d(0, 40px, 46px) scale(1);
 }
 
 .hang-slot[data-pos="-1"] {
   z-index: 9;
   opacity: 0.86;
-  transform: translate3d(calc(-1 * clamp(210px, 27vw, 310px)), 36px, -60px) scale(0.84);
+  transform: translate3d(calc(-1 * clamp(210px, 27vw, 310px)), 30px, -60px) scale(0.84);
 }
 
 .hang-slot[data-pos="1"] {
   z-index: 9;
   opacity: 0.86;
-  transform: translate3d(clamp(210px, 27vw, 310px), 36px, -60px) scale(0.84);
+  transform: translate3d(clamp(210px, 27vw, 310px), 30px, -60px) scale(0.84);
 }
 
 .hang-slot[data-pos="-2"] {
   z-index: 6;
   opacity: 0.52;
-  transform: translate3d(calc(-1 * clamp(390px, 46vw, 560px)), 16px, -160px) scale(0.68);
+  transform: translate3d(calc(-1 * clamp(390px, 46vw, 560px)), 15px, -160px) scale(0.68);
 }
 
 .hang-slot[data-pos="2"] {
   z-index: 6;
   opacity: 0.52;
-  transform: translate3d(clamp(390px, 46vw, 560px), 16px, -160px) scale(0.68);
+  transform: translate3d(clamp(390px, 46vw, 560px), 15px, -160px) scale(0.68);
 }
 
 .hang-slot[data-pos="hidden-left"] {
@@ -587,8 +588,8 @@ body[data-tab="anilar"]::before {
 .polaroid-photo {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 4.3;
-  max-height: min(36svh, 290px);
+  aspect-ratio: 4 / 4.2;
+  max-height: min(33svh, 265px);
   overflow: hidden;
   border-radius: 4px;
   background: #171024;

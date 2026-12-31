@@ -25,7 +25,7 @@ const Scene3D = (() => {
 
   const TAB_CAMERAS = {
     home:   { cx: 0,    cy: 0.36, cz: -4.15, scale: 1.0,  rotBiasX: 0.0 },
-    anilar: { cx: 0,    cy: 2.35, cz: -10.5, scale: 0.42, rotBiasX: 0.14 },
+    anilar: { cx: 2.6,  cy: 1.85, cz: -11.5, scale: 0.34, rotBiasX: 0.14 },
     notlar: { cx: 1.35, cy: 0.95, cz: -6.7,  scale: 0.68, rotBiasX: -0.08 }
   };
 
