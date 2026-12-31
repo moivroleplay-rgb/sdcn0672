@@ -61,7 +61,44 @@
     }
   }
 
-  // Lightweight desktop-only 3D tilt for glass & note cards
+  // Lightweight desktop-only 3D tilt for glass & note cards + 3D parallax on Home photo backdrop
+  const homeBgPlane = $('#home-bg-plane');
+  if (homeBgPlane && !reduceMotion) {
+    addEventListener('pointermove', (e) => {
+      if (activeTabId !== 'home' || e.pointerType !== 'mouse') return;
+      const nx = (e.clientX / innerWidth - 0.5) * 2;
+      const ny = (e.clientY / innerHeight - 0.5) * 2;
+      homeBgPlane.style.setProperty('--bg-ry', (nx * 4.2).toFixed(2) + 'deg');
+      homeBgPlane.style.setProperty('--bg-rx', (-ny * 3.2).toFixed(2) + 'deg');
+      homeBgPlane.style.setProperty('--bg-tx', (-nx * 16).toFixed(1) + 'px');
+      homeBgPlane.style.setProperty('--bg-ty', (-ny * 12).toFixed(1) + 'px');
+    }, { passive: true });
+
+    const dz = $('#drag-zone');
+    if (dz) {
+      let dragBg = false, sx = 0, sy = 0;
+      dz.addEventListener('pointerdown', (e) => { dragBg = true; sx = e.clientX; sy = e.clientY; }, { passive: true });
+      dz.addEventListener('pointermove', (e) => {
+        if (!dragBg || activeTabId !== 'home') return;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - sx) / 180));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - sy) / 180));
+        homeBgPlane.style.setProperty('--bg-ry', (dx * 5.5).toFixed(2) + 'deg');
+        homeBgPlane.style.setProperty('--bg-rx', (-dy * 4.0).toFixed(2) + 'deg');
+        homeBgPlane.style.setProperty('--bg-tx', (-dx * 18).toFixed(1) + 'px');
+        homeBgPlane.style.setProperty('--bg-ty', (-dy * 12).toFixed(1) + 'px');
+      }, { passive: true });
+      const resetBg = () => {
+        dragBg = false;
+        homeBgPlane.style.setProperty('--bg-ry', '0deg');
+        homeBgPlane.style.setProperty('--bg-rx', '0deg');
+        homeBgPlane.style.setProperty('--bg-tx', '0px');
+        homeBgPlane.style.setProperty('--bg-ty', '0px');
+      };
+      dz.addEventListener('pointerup', resetBg, { passive: true });
+      dz.addEventListener('pointercancel', resetBg, { passive: true });
+    }
+  }
+
   if (!isTouch && !reduceMotion) {
     document.querySelectorAll('.glass-card, .note-card').forEach((card) => {
       card.addEventListener('pointermove', (e) => {

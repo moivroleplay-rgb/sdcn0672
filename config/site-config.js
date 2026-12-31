@@ -7,7 +7,7 @@ const site = {
     titleStart: 'Sen',
     titleAccent: 've',
     titleEnd: 'Ben',
-    lead: 'Anılar, notlar ve birlikte biriktireceğimiz her şey tek bir yerde.'
+    lead: "2026'nın verdiği en güzel hediye olarak sana yakışır bir hediye ile armağan etmek istiyorum. Siteyi detaylı bir şekilde gez, tam 00.00'da 2026-2027 sekmesini aç yoksa çok şey kaybedersin. Seni seviyorum, iyi ki sen."
   },
   colors: {
     night: '#08091a',
