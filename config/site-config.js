@@ -43,5 +43,6 @@ const site = {
   ],
   fade: 500,
   speed: 1,
+  album: { sideways: { 'assets/photos/05.png': [445,786,90], 'assets/photos/11.png': [597,793,-90] } },
   photos: [] // Fotograflari-ekle.cmd ile config/photos.js otomatik doldurulur
 };
