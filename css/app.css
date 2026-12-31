@@ -540,3 +540,4 @@ html:has(dialog[open]) {
 .midnight small,.midnight strong{color:#fbd9bb}
 .midnight i{position:absolute;top:45%;left:50%;width:5px;height:5px;border-radius:50%;background:#ffe5b6;box-shadow:0 0 10px #ffdca7;pointer-events:none}
 @media(max-width:600px){.tabs .tab-ico{display:none}.tabs .tab-btn{padding:10px 1.8vw;font-size:clamp(11px,3.2vw,14px);white-space:nowrap}}
+.open27{display:block;width:fit-content;margin:24px auto 0;padding:14px 20px;border-radius:32px;background:linear-gradient(115deg,#ffe4c5,#ffc2d8);color:#441633;font:600 14px system-ui;text-decoration:none}.midnight i{pointer-events:none}

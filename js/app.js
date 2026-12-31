@@ -206,19 +206,24 @@
     request27?.abort();
     if(activeTabId!=='2026-2027'||document.hidden||unlocked)return;
     const controller=request27=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),8000);
+    const timeout=setTimeout(()=>controller.abort(),2500);
     const clock=$('#clock27');
+    let offset=0;
     try{
       const response=await fetch('index.html?time='+Date.now(),{method:'HEAD',cache:'no-store',signal:controller.signal});
       const stamp=Date.parse(response.headers.get('Date'));
-      if(!response.ok||!Number.isFinite(stamp))throw Error();
-      if(request27!==controller||document.hidden)return;
+      if(response.ok&&Number.isFinite(stamp)&&Math.abs(stamp-Date.now())>2000)offset=stamp-Date.now();
+    }catch{/* Offline countdown uses the device clock. */}
+    finally{clearTimeout(timeout)}
+    if(request27!==controller||document.hidden||activeTabId!=='2026-2027')return;
       const start=performance.now();
       function tick(){
         const elapsed=performance.now()-start;
-        const seconds=Math.ceil((midnight-stamp-elapsed)/1000);
-        if(stamp>=midnight){
+        const remaining=midnight-Date.now()-offset;
+        const seconds=Math.ceil(remaining/1000);
+        if(remaining<=0){
           unlocked=true;
+          $('.open27').textContent='Yeni yıl sürprizini aç ↗';
           $('#waiting').hidden=true;
           $('#wish').hidden=false;
           const box=$('.midnight');
@@ -231,17 +236,11 @@
           }
           return;
         }
-        if(seconds<=0||elapsed>=60000){sync27();return}
+        if(elapsed>=60000&&remaining>15000){sync27();return}
         clock.textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(' : ');
-        timer27=setTimeout(tick,1000-elapsed%1000);
+        timer27=setTimeout(tick,Math.min(remaining,remaining%1000||1000));
       }
       tick();
-    }catch{
-      if(controller===request27&&activeTabId==='2026-2027'&&!document.hidden){
-        clock.textContent='Bağlantı bekleniyor';
-        timer27=setTimeout(sync27,5000);
-      }
-    }finally{clearTimeout(timeout)}
   }
   document.addEventListener('visibilitychange',sync27);
   let activeTabId = 'home';
