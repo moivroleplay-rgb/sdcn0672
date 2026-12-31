@@ -1,5 +1,5 @@
 ﻿// Hanging photo album. A row is a tensioned cord with a damped pendulum at each peg.
-function createAlbum(sources, year) {
+function createAlbum(sources) {
   const panel = document.querySelector('#panel-anilar');
   const stage = panel.querySelector('#album-lines');
   const night = document.querySelector('#album-night');
@@ -57,10 +57,8 @@ function createAlbum(sources, year) {
       scheduleLayout();
     };
     img.src=p.src;
-    const mark=make('small','');
-    mark.textContent=two(p.i+1)+'  ·  '+year;
     windowBox.append(img);
-    paper.append(windowBox,mark);
+    paper.append(windowBox);
     pivot.append(paper,pin);
     b.append(pivot);
     b.addEventListener('click',e=>{

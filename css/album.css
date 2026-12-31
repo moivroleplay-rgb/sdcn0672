@@ -70,10 +70,7 @@ body:has(#lightbox[open]) :is(.cord-row,.print-pivot,#album-night i){animation-p
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(123deg,#fff2d718,transparent 30%,transparent 55%,#f9e3cb12 69%,transparent 80%);
 }
-.print-paper small{
-  position:absolute;bottom:calc(var(--mat)*.68);left:0;width:100%;color:#735545;
-  font:italic clamp(9px,calc(var(--mat)*1.3),14px)/1 Georgia,serif;letter-spacing:.1em;
-}
+
 .peg {
   position:absolute;display:block;top:calc(-1 * var(--mat));left:50%;width:calc(var(--mat)*1.45);
   height:calc(var(--mat)*4.3);transform:translateX(-50%) translateZ(4px) rotate(var(--pin));
@@ -107,7 +104,7 @@ body:has(#lightbox[open]) :is(.cord-row,.print-pivot,#album-night i){animation-p
   .anilar-head h2 {font-size:10vw}
   .anilar-head p {font-size:3.75vw}
   body[data-tab="anilar"] #album-night{background-position:var(--shore,12%) center}
-  .print-paper small{font-size:8px;bottom:2px}
+
 }
 @media(prefers-reduced-motion:reduce){
   #panel-anilar.is-active{opacity:1;transform:none}

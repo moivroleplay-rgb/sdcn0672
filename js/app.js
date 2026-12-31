@@ -120,7 +120,7 @@
     ? [...new Set(site.photos)]
     : Array.from({ length: 6 }, (_, i) => `assets/demo/${i}.svg`);
 
-  const setAlbum = createAlbum(photos, site.year);
+  const setAlbum = createAlbum(photos);
 
   // Tab Router (always starts on 'home' unless hash specifies a valid tab)
   const midnight = Date.parse('2027-01-01T00:00:00+03:00');
