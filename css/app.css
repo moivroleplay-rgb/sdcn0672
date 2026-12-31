@@ -890,3 +890,4 @@ html:has(dialog[open]) {
 .together>.years b:last-child{transform:translateX(-25cqw)}
 @media(prefers-reduced-motion:reduce){.together>.flash27{animation:none}.veil27,.together>.embrace27,.midnight>.years b{transition:none}}
 
+.together>#clock27,.together>.testClock27{top:28%;width:90%;white-space:normal;text-wrap:balance;font:italic 4.65cqw/1.22 Georgia,serif;padding:1.55cqw 3cqw;border-radius:4cqw}

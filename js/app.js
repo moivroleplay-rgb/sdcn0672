@@ -313,7 +313,7 @@
   const midnight = Date.parse('2027-01-01T00:00:00+03:00');
   let timer27, request27, unlocked=false;
   function celebrate27(box,clock){
-          clock.textContent='Mutlu yıllar, Sude!';
+          clock.textContent='Herkes yeni yıla sen yıllarıma seni seviyorum.';
           
           box.classList.add('together');
           if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -433,5 +433,6 @@
     activateTab(tabButtons.has(h) ? h : 'home', false);
   });
 })();
+
 
 
