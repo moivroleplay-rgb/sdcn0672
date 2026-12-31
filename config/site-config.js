@@ -20,7 +20,8 @@ const site = {
   tabs: [
     { id: 'home', label: 'Başlangıç', icon: '✦' },
     { id: 'anilar', label: 'Anılar', icon: '◈' },
-    { id: 'notlar', label: 'Notlar', icon: '✎' }
+    { id: 'notlar', label: 'Notlar', icon: '✎' },
+    { id: '2026-2027', label: '2026-2027', icon: '✧' }
   ],
   // Notlar sekmesindeki kartlar (dilediğiniz gibi düzenleyebilirsiniz)
   notes: [

@@ -532,3 +532,11 @@ html:has(dialog[open]) {
     transition: none !important;
   }
 }
+#panel-2026-2027{justify-content:center;text-align:center;overflow:hidden}
+.midnight{position:relative;width:min(94%,560px);padding:48px 16px;border:1px solid #ffdcbe55;border-radius:48% 48% 24px 24px;background:linear-gradient(165deg,#361e4088,#120d24c9);box-shadow:0 0 80px #ff8ea328;backdrop-filter:blur(12px)}
+.midnight h2{font:italic clamp(68px,16vw,120px) Georgia;color:#ffdfcf;margin:16px 0;text-shadow:0 0 38px #ff809e99}
+.midnight p{font:italic 20px/1.45 Georgia;color:#fff4ea;max-width:380px;margin:12px auto}
+#clock27{font:clamp(22px,6vw,42px) Georgia;font-variant-numeric:tabular-nums;color:#ffdcac;margin:24px auto}
+.midnight small,.midnight strong{color:#fbd9bb}
+.midnight i{position:absolute;top:45%;left:50%;width:5px;height:5px;border-radius:50%;background:#ffe5b6;box-shadow:0 0 10px #ffdca7;pointer-events:none}
+@media(max-width:600px){.tabs .tab-ico{display:none}.tabs .tab-btn{padding:10px 1.8vw;font-size:clamp(11px,3.2vw,14px);white-space:nowrap}}

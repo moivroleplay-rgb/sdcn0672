@@ -199,6 +199,51 @@
   });
 
   // Tab Router (always starts on 'home' unless hash specifies a valid tab)
+  const midnight = Date.parse('2027-01-01T00:00:00+03:00');
+  let timer27, request27, unlocked=false;
+  async function sync27(){
+    clearTimeout(timer27);
+    request27?.abort();
+    if(activeTabId!=='2026-2027'||document.hidden||unlocked)return;
+    const controller=request27=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    const clock=$('#clock27');
+    try{
+      const response=await fetch('index.html?time='+Date.now(),{method:'HEAD',cache:'no-store',signal:controller.signal});
+      const stamp=Date.parse(response.headers.get('Date'));
+      if(!response.ok||!Number.isFinite(stamp))throw Error();
+      if(request27!==controller||document.hidden)return;
+      const start=performance.now();
+      function tick(){
+        const elapsed=performance.now()-start;
+        const seconds=Math.ceil((midnight-stamp-elapsed)/1000);
+        if(stamp>=midnight){
+          unlocked=true;
+          $('#waiting').hidden=true;
+          $('#wish').hidden=false;
+          const box=$('.midnight');
+          if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+            for(let i=0;i<60;i++){
+              const spark=document.createElement('i'),angle=i*2.4,r=90+Math.random()*180;
+              box.append(spark);
+              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
+            }
+          }
+          return;
+        }
+        if(seconds<=0||elapsed>=60000){sync27();return}
+        clock.textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(' : ');
+        timer27=setTimeout(tick,1000-elapsed%1000);
+      }
+      tick();
+    }catch{
+      if(controller===request27&&activeTabId==='2026-2027'&&!document.hidden){
+        clock.textContent='Bağlantı bekleniyor';
+        timer27=setTimeout(sync27,5000);
+      }
+    }finally{clearTimeout(timeout)}
+  }
+  document.addEventListener('visibilitychange',sync27);
   let activeTabId = 'home';
   function activateTab(id, pushHash = false) {
     if (!tabButtons.has(id)) id = 'home';
@@ -216,6 +261,7 @@
 
     if (id === 'anilar') initGallery();
     Scene3D.setTab(id);
+    sync27();
 
     if (pushHash) {
       const targetHash = id === 'home' ? '' : '#' + id;
