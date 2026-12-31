@@ -1,4 +1,4 @@
-// Ultra-lightweight WebGL 3D Engine (0 dependencies, mobile-optimized 60fps)
+// Ultra-lightweight WebGL 3D Engine (Aurora + Shooting Stars + Fireflies + 3D Starfield + Ruby Crystal)
 const Scene3D = (() => {
   const isMobile = matchMedia('(max-width: 768px), (pointer: coarse)').matches;
   const isLowEnd =
@@ -6,15 +6,16 @@ const Scene3D = (() => {
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
 
   const DPR_CAP = isLowEnd ? 1 : isMobile ? 1.25 : 1.75;
-  const STAR_COUNT = isLowEnd ? 160 : isMobile ? 240 : 480;
+  const STAR_COUNT = isLowEnd ? 150 : isMobile ? 230 : 460;
+  const MOTE_COUNT = isLowEnd ? 22 : isMobile ? 34 : 56;
 
   let canvas, gl, raf = 0, running = false, paused = false;
   let width = 1, height = 1;
   let activeTab = 'home';
 
-  // Camera & crystal state (smoothly interpolated)
-  const target = { cx: 0, cy: 0.34, cz: -4.2, scale: 1.0, rotBiasX: 0 };
-  const cur = { cx: 0, cy: 0.34, cz: -4.2, scale: 1.0, rotBiasX: 0 };
+  // Camera & mood state (smoothly interpolated per tab)
+  const target = { cx: 0, cy: 0.36, cz: -4.15, scale: 1.0, rotBiasX: 0, mood: 0 };
+  const cur    = { cx: 0, cy: 0.36, cz: -4.15, scale: 1.0, rotBiasX: 0, mood: 0 };
 
   // Interactive rotation & inertia
   let yaw = -0.35, pitch = 0.14;
@@ -24,9 +25,9 @@ const Scene3D = (() => {
   let clock = 0, lastTime = 0;
 
   const TAB_CAMERAS = {
-    home:   { cx: 0,    cy: 0.36, cz: -4.15, scale: 1.0,  rotBiasX: 0.0 },
-    anilar: { cx: 2.6,  cy: 1.85, cz: -11.5, scale: 0.34, rotBiasX: 0.14 },
-    notlar: { cx: 1.35, cy: 0.95, cz: -6.7,  scale: 0.68, rotBiasX: -0.08 }
+    home:   { cx: 0,    cy: 0.36, cz: -4.15, scale: 1.0,  rotBiasX: 0.0,   mood: 0.0 },
+    anilar: { cx: 2.6,  cy: 1.85, cz: -11.5, scale: 0.34, rotBiasX: 0.14,  mood: 1.0 },
+    notlar: { cx: 1.35, cy: 0.95, cz: -6.7,  scale: 0.68, rotBiasX: -0.08, mood: 0.45 }
   };
 
   // Minimal 4x4 column-major matrix helpers (zero GC allocation)
@@ -60,7 +61,6 @@ const Scene3D = (() => {
     const cx = Math.cos(rx), sx = Math.sin(rx);
     const cy = Math.cos(ry), sy = Math.sin(ry);
     const cz = Math.cos(rz), sz = Math.sin(rz);
-    // R = Rz * Ry * Rx, scaled by s
     out[0] = (cy * cz) * s;
     out[1] = (cy * sz) * s;
     out[2] = (-sy) * s;
@@ -108,7 +108,7 @@ const Scene3D = (() => {
     return prog;
   }
 
-  // Build faceted 3D crystal heart geometry (positions + flat face normals + facet tint)
+  // Build faceted 3D crystal heart geometry
   function buildHeartGeometry() {
     const N = 32;
     const rings = [
@@ -142,9 +142,7 @@ const Scene3D = (() => {
       }
     }
 
-    const pos = [];
-    const norm = [];
-    const tint = [];
+    const pos = [], norm = [], tint = [];
     for (let f = 0; f < rawFaces.length; f++) {
       const [i0, i1, i2] = rawFaces[f];
       const v0 = verts[i0], v1 = verts[i1], v2 = verts[i2];
@@ -155,13 +153,10 @@ const Scene3D = (() => {
       let nz = ux * vy - uy * vx;
       const len = Math.hypot(nx, ny, nz) || 1;
       nx /= len; ny /= len; nz /= len;
-      // Ensure outward normal
       const cx = (v0[0] + v1[0] + v2[0]) / 3;
       const cy = (v0[1] + v1[1] + v2[1]) / 3;
       const cz = (v0[2] + v1[2] + v2[2]) / 3;
-      if (nx * cx + ny * cy + nz * cz < 0) {
-        nx = -nx; ny = -ny; nz = -nz;
-      }
+      if (nx * cx + ny * cy + nz * cz < 0) { nx = -nx; ny = -ny; nz = -nz; }
       const facetVar = ((f * 37) % 100) / 100;
       for (const v of [v0, v1, v2]) {
         pos.push(v[0], v[1], v[2]);
@@ -177,7 +172,6 @@ const Scene3D = (() => {
     };
   }
 
-  // Build 3D circular orbital ring vertices
   function buildRingGeometry(radius, segs = 96) {
     const pos = new Float32Array(segs * 3);
     for (let i = 0; i < segs; i++) {
@@ -189,24 +183,59 @@ const Scene3D = (() => {
     return { positions: pos, count: segs };
   }
 
-  // Build 3D starfield
   function buildStars(count) {
     const pos = new Float32Array(count * 3);
-    const meta = new Float32Array(count * 3); // size, phase, colorMix
+    const meta = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      pos[i * 3]     = (Math.random() - 0.5) * 26;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 18;
+      pos[i * 3]     = (Math.random() - 0.5) * 28;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 19;
       pos[i * 3 + 2] = -Math.random() * 24 - 1.5;
-      meta[i * 3]     = (Math.random() < 0.14 ? 3.2 : 1.35) + Math.random() * 1.4;
+      meta[i * 3]     = (Math.random() < 0.14 ? 3.5 : 1.3) + Math.random() * 1.4;
       meta[i * 3 + 1] = Math.random() * Math.PI * 2;
       meta[i * 3 + 2] = Math.random();
     }
     return { positions: pos, meta, count };
   }
 
-  let progHeart, progRing, progStars;
-  let heartBuf, ringBuf1, ringBuf2, starBuf, sparkBuf;
-  const sparkData = new Float32Array(6); // 2 orbiting sparks (x,y,z)
+  // 3D Floating Warm Firefly / Golden Bokeh Motes
+  function buildMotes(count) {
+    const pos = new Float32Array(count * 3);
+    const meta = new Float32Array(count * 4); // size, phase, speed, colorMix
+    for (let i = 0; i < count; i++) {
+      pos[i * 3]     = (Math.random() - 0.5) * 16;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      pos[i * 3 + 2] = -Math.random() * 12 - 2.2;
+      meta[i * 4]     = (isMobile ? 9.5 : 12.5) + Math.random() * 16.0;
+      meta[i * 4 + 1] = Math.random() * Math.PI * 2;
+      meta[i * 4 + 2] = 0.22 + Math.random() * 0.42;
+      meta[i * 4 + 3] = Math.random();
+    }
+    return { positions: pos, meta, count };
+  }
+
+  // Shooting star state (2 slots)
+  const meteors = [
+    { active: false, nextAt: 1.8, t: 0, dur: 1.15, x0: 0, y0: 0, vx: 0, vy: 0 },
+    { active: false, nextAt: 5.4, t: 0, dur: 1.3,  x0: 0, y0: 0, vx: 0, vy: 0 }
+  ];
+  const meteorVerts = new Float32Array(12); // 2 meteors * 2 points * (x,y,alpha)
+
+  function spawnMeteor(m, now) {
+    m.active = true;
+    m.t = 0;
+    m.dur = 0.95 + Math.random() * 0.55;
+    const fromRight = Math.random() > 0.35;
+    m.x0 = fromRight ? (0.15 + Math.random() * 0.85) : (-0.95 + Math.random() * 0.75);
+    m.y0 = 0.42 + Math.random() * 0.52;
+    const speed = 1.25 + Math.random() * 0.65;
+    m.vx = (fromRight ? -1 : 1) * speed;
+    m.vy = -(0.52 + Math.random() * 0.38) * speed;
+    m.nextAt = now + 3.2 + Math.random() * 4.8;
+  }
+
+  let progAurora, progHeart, progRing, progStars, progMotes, progMeteor;
+  let quadBuf, heartBuf, ringBuf1, ringBuf2, starBuf, moteBuf, sparkBuf, meteorBuf;
+  const sparkData = new Float32Array(6);
 
   function initWebGL() {
     gl = canvas.getContext('webgl', {
@@ -217,7 +246,66 @@ const Scene3D = (() => {
     });
     if (!gl) return false;
 
-    // 1) Faceted Ruby Crystal Shader (Blinn-Phong + Fresnel rim + facet sparkle)
+    // 0) Live 3D Silk Aurora Borealis & Cosmic Horizon Shader (GPU-native, ultra-fast)
+    const auroraVS = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+    const auroraFS = `
+      precision mediump float;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform float uMood;
+      uniform vec2 uParallax;
+
+      void main() {
+        vec2 uv = vUv;
+        float t = uTime * 0.24;
+        float px = uv.x + uParallax.x * 0.045;
+        float py = uv.y - uParallax.y * 0.03;
+
+        // 3 flowing silk aurora curtains using pure trig interference
+        float wave1 = 0.62 + 0.11 * sin(px * 3.8 + t * 1.1) + 0.055 * cos(px * 7.6 - t * 0.85);
+        float curtain1 = exp(-pow((py - wave1) * 5.2, 2.0)) * (0.55 + 0.45 * sin(px * 11.0 + t * 1.7));
+
+        float wave2 = 0.46 + 0.13 * cos(px * 3.1 - t * 0.9) + 0.06 * sin(px * 6.4 + t * 1.25);
+        float curtain2 = exp(-pow((py - wave2) * 4.4, 2.0)) * (0.55 + 0.45 * cos(px * 8.5 - t * 1.3));
+
+        float wave3 = 0.78 + 0.08 * sin(px * 4.8 + t * 0.65);
+        float curtain3 = exp(-pow((py - wave3) * 6.5, 2.0)) * (0.5 + 0.5 * sin(px * 14.0 + t * 2.1));
+
+        // Vertical aurora shimmer rays
+        float rays = 0.78 + 0.22 * sin(px * 26.0 + sin(px * 6.0 + t) * 2.2 + t * 1.5);
+
+        // Palette blends smoothly by tab mood (home: ruby-violet, anilar: rose-gold aurora)
+        vec3 colHome1 = vec3(0.86, 0.24, 0.54);
+        vec3 colHome2 = vec3(0.38, 0.26, 0.88);
+        vec3 colHome3 = vec3(0.98, 0.72, 0.54);
+
+        vec3 colAnilar1 = vec3(1.0, 0.62, 0.42);
+        vec3 colAnilar2 = vec3(0.88, 0.30, 0.58);
+        vec3 colAnilar3 = vec3(0.55, 0.34, 0.92);
+
+        vec3 c1 = mix(colHome1, colAnilar1, uMood);
+        vec3 c2 = mix(colHome2, colAnilar2, uMood);
+        vec3 c3 = mix(colHome3, colAnilar3, uMood);
+
+        vec3 aurora = (c1 * curtain1 * 0.42 + c2 * curtain2 * 0.38 + c3 * curtain3 * 0.26) * rays;
+
+        // Soft glowing horizon nebula
+        float horizon = exp(-pow((py - 0.14) * 3.4, 2.0)) * 0.22;
+        aurora += mix(vec3(0.52, 0.18, 0.38), vec3(0.95, 0.55, 0.38), uMood) * horizon;
+
+        float alpha = clamp(length(aurora) * 0.72, 0.0, 0.68);
+        gl_FragColor = vec4(aurora, alpha);
+      }
+    `;
+
+    // 1) Faceted Ruby Crystal Shader
     const heartVS = `
       attribute vec3 aPos;
       attribute vec3 aNorm;
@@ -251,17 +339,17 @@ const Scene3D = (() => {
         float diff2 = max(dot(N, L2), 0.0);
         vec3 H1 = normalize(L1 + V);
         float spec = pow(max(dot(N, H1), 0.0), 42.0);
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.5);
 
         vec3 deepRuby = vec3(0.46, 0.06, 0.22);
         vec3 roseFacet = vec3(0.95, 0.28, 0.50);
-        vec3 violetFill = vec3(0.42, 0.22, 0.72);
-        vec3 goldRim = vec3(1.0, 0.84, 0.68);
+        vec3 violetFill = vec3(0.44, 0.24, 0.76);
+        vec3 goldRim = vec3(1.0, 0.86, 0.70);
 
         vec3 base = mix(deepRuby, roseFacet, 0.25 + vTint * 0.45);
-        vec3 col = base * (0.28 + diff1 * 0.95) + violetFill * (diff2 * 0.45);
-        col += goldRim * spec * 1.15;
-        col += mix(vec3(1.0, 0.62, 0.78), goldRim, 0.5) * fresnel * 0.88;
+        vec3 col = base * (0.30 + diff1 * 0.95) + violetFill * (diff2 * 0.48);
+        col += goldRim * spec * 1.25;
+        col += mix(vec3(1.0, 0.62, 0.78), goldRim, 0.52) * fresnel * 0.92;
         col += vec3(0.06, 0.02, 0.04) * (0.5 + 0.5 * sin(uTime * 1.6 + vTint * 6.28));
 
         gl_FragColor = vec4(col, 0.96);
@@ -309,11 +397,10 @@ const Scene3D = (() => {
         p.z = mod(p.z + uTime * 0.55 + 25.5, 24.0) - 25.5;
         p.x += uParallax.x * (1.0 + (p.z + 25.5) * 0.05);
         p.y += uParallax.y * (1.0 + (p.z + 25.5) * 0.05);
-        vec4 mv = vec4(p, 1.0);
-        gl_Position = uProj * mv;
+        gl_Position = uProj * vec4(p, 1.0);
         float depthScale = clamp(10.0 / max(1.0, -p.z), 0.35, 3.2);
         gl_PointSize = aMeta.x * depthScale * uDpr;
-        float twinkle = 0.58 + 0.42 * sin(uTime * 1.4 + aMeta.y);
+        float twinkle = 0.55 + 0.45 * sin(uTime * 1.55 + aMeta.y);
         float depthFade = smoothstep(-25.5, -14.0, p.z) * smoothstep(-1.2, -3.5, p.z);
         vAlpha = twinkle * depthFade;
         vMix = aMeta.z;
@@ -327,16 +414,78 @@ const Scene3D = (() => {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         float soft = smoothstep(0.5, 0.05, d);
-        vec3 gold = vec3(0.98, 0.86, 0.69);
-        vec3 pink = vec3(1.0, 0.78, 0.87);
-        gl_FragColor = vec4(mix(gold, pink, vMix), soft * soft * vAlpha * 0.9);
+        vec3 gold = vec3(1.0, 0.89, 0.72);
+        vec3 pink = vec3(1.0, 0.78, 0.89);
+        gl_FragColor = vec4(mix(gold, pink, vMix), soft * soft * vAlpha * 0.95);
       }
     `;
 
-    progHeart = createProgram(heartVS, heartFS);
-    progRing  = createProgram(ringVS, ringFS);
-    progStars = createProgram(starVS, starFS);
-    if (!progHeart || !progRing || !progStars) return false;
+    // 4) 3D Floating Warm Firefly / Golden Bokeh Motes Shader
+    const moteVS = `
+      attribute vec3 aPos;
+      attribute vec4 aMeta;
+      uniform mat4 uProj;
+      uniform float uTime;
+      uniform float uDpr;
+      uniform vec2 uParallax;
+      varying float vAlpha;
+      varying float vMix;
+      void main() {
+        vec3 p = aPos;
+        p.y = mod(p.y + uTime * aMeta.z + 6.0, 12.0) - 6.0;
+        p.x += sin(uTime * 0.55 + aMeta.y) * 0.65 + uParallax.x * 0.7;
+        p.y += uParallax.y * 0.45;
+        gl_Position = uProj * vec4(p, 1.0);
+        float depthScale = clamp(7.5 / max(1.5, -p.z), 0.45, 2.2);
+        gl_PointSize = aMeta.x * depthScale * uDpr;
+        float pulse = 0.42 + 0.58 * sin(uTime * 1.1 + aMeta.y);
+        float edgeFade = smoothstep(-6.0, -3.5, p.y) * smoothstep(6.0, 3.5, p.y);
+        vAlpha = pulse * edgeFade * 0.52;
+        vMix = aMeta.w;
+      }
+    `;
+    const moteFS = `
+      precision mediump float;
+      varying float vAlpha;
+      varying float vMix;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float core = smoothstep(0.5, 0.0, d);
+        float halo = core * core * core;
+        vec3 amber = vec3(1.0, 0.80, 0.48);
+        vec3 rose  = vec3(1.0, 0.62, 0.80);
+        gl_FragColor = vec4(mix(amber, rose, vMix), halo * vAlpha);
+      }
+    `;
+
+    // 5) Shooting Stars / Kayan Yıldızlar Shader
+    const meteorVS = `
+      attribute vec3 aPos;
+      varying float vAlpha;
+      void main() {
+        vAlpha = aPos.z;
+        gl_Position = vec4(aPos.xy, 0.0, 1.0);
+      }
+    `;
+    const meteorFS = `
+      precision mediump float;
+      varying float vAlpha;
+      void main() {
+        vec3 col = mix(vec3(1.0, 0.72, 0.85), vec3(1.0, 0.96, 0.86), vAlpha);
+        gl_FragColor = vec4(col, vAlpha * 0.92);
+      }
+    `;
+
+    progAurora = createProgram(auroraVS, auroraFS);
+    progHeart  = createProgram(heartVS, heartFS);
+    progRing   = createProgram(ringVS, ringFS);
+    progStars  = createProgram(starVS, starFS);
+    progMotes  = createProgram(moteVS, moteFS);
+    progMeteor = createProgram(meteorVS, meteorFS);
+    if (!progAurora || !progHeart || !progRing || !progStars || !progMotes || !progMeteor) return false;
+
+    quadBuf = makeBuf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
 
     const heart = buildHeartGeometry();
     heartBuf = {
@@ -352,15 +501,18 @@ const Scene3D = (() => {
     ringBuf2 = { pos: makeBuf(r2.positions), count: r2.count };
 
     const stars = buildStars(STAR_COUNT);
-    starBuf = {
-      pos: makeBuf(stars.positions),
-      meta: makeBuf(stars.meta),
-      count: stars.count
-    };
+    starBuf = { pos: makeBuf(stars.positions), meta: makeBuf(stars.meta), count: stars.count };
+
+    const motes = buildMotes(MOTE_COUNT);
+    moteBuf = { pos: makeBuf(motes.positions), meta: makeBuf(motes.meta), count: motes.count };
 
     sparkBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf);
     gl.bufferData(gl.ARRAY_BUFFER, sparkData, gl.DYNAMIC_DRAW);
+
+    meteorBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, meteorBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, meteorVerts, gl.DYNAMIC_DRAW);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -395,18 +547,18 @@ const Scene3D = (() => {
     }
   }
 
-  function drawFrame() {
+  function drawFrame(dt) {
     if (!gl) return;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // Smooth camera & parallax interpolation
     const ease = 0.065;
     cur.cx += (target.cx - cur.cx) * ease;
     cur.cy += (target.cy - cur.cy) * ease;
     cur.cz += (target.cz - cur.cz) * ease;
     cur.scale += (target.scale - cur.scale) * ease;
     cur.rotBiasX += (target.rotBiasX - cur.rotBiasX) * ease;
+    cur.mood += (target.mood - cur.mood) * 0.045;
 
     smoothPtrX += (ptrX - smoothPtrX) * 0.06;
     smoothPtrY += (ptrY - smoothPtrY) * 0.06;
@@ -420,8 +572,17 @@ const Scene3D = (() => {
 
     const dpr = Math.min(DPR_CAP, devicePixelRatio || 1);
 
-    // 1) Draw 3D Starfield (depth write off so stars sit softly behind)
+    // 0) Draw Live 3D Silk Aurora Borealis Backdrop
     gl.disable(gl.DEPTH_TEST);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progAurora);
+    bindAttr(progAurora, 'aPos', quadBuf, 2);
+    gl.uniform1f(gl.getUniformLocation(progAurora, 'uTime'), clock);
+    gl.uniform1f(gl.getUniformLocation(progAurora, 'uMood'), cur.mood);
+    gl.uniform2f(gl.getUniformLocation(progAurora, 'uParallax'), smoothPtrX, smoothPtrY);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // 1) Draw 3D Depth Starfield
     gl.useProgram(progStars);
     bindAttr(progStars, 'aPos', starBuf.pos, 3);
     bindAttr(progStars, 'aMeta', starBuf.meta, 3);
@@ -431,7 +592,52 @@ const Scene3D = (() => {
     gl.uniform2f(gl.getUniformLocation(progStars, 'uParallax'), smoothPtrX * 0.9, -smoothPtrY * 0.65);
     gl.drawArrays(gl.POINTS, 0, starBuf.count);
 
-    // 2) Draw 3D Ruby Crystal Heart (true Z-depth test!)
+    // 2) Draw Shooting Stars (Additive Glow)
+    let activeMeteorCount = 0;
+    for (let i = 0; i < meteors.length; i++) {
+      const m = meteors[i];
+      if (!m.active && clock >= m.nextAt) spawnMeteor(m, clock);
+      if (m.active) {
+        m.t += dt;
+        const p = m.t / m.dur;
+        if (p >= 1) {
+          m.active = false;
+        } else {
+          const fade = Math.sin(p * Math.PI);
+          const hx = m.x0 + m.vx * p;
+          const hy = m.y0 + m.vy * p;
+          const tail = 0.16;
+          const tx = hx - m.vx * tail;
+          const ty = hy - m.vy * tail;
+          const base = activeMeteorCount * 6;
+          meteorVerts[base]     = tx; meteorVerts[base + 1] = ty; meteorVerts[base + 2] = 0.0;
+          meteorVerts[base + 3] = hx; meteorVerts[base + 4] = hy; meteorVerts[base + 5] = fade;
+          activeMeteorCount++;
+        }
+      }
+    }
+    if (activeMeteorCount > 0) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(progMeteor);
+      gl.bindBuffer(gl.ARRAY_BUFFER, meteorBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, meteorVerts.subarray(0, activeMeteorCount * 6));
+      bindAttr(progMeteor, 'aPos', meteorBuf, 3);
+      gl.drawArrays(gl.LINES, 0, activeMeteorCount * 2);
+    }
+
+    // 3) Draw 3D Floating Warm Firefly / Bokeh Motes (Additive Glow)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(progMotes);
+    bindAttr(progMotes, 'aPos', moteBuf.pos, 3);
+    bindAttr(progMotes, 'aMeta', moteBuf.meta, 4);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progMotes, 'uProj'), false, mProj);
+    gl.uniform1f(gl.getUniformLocation(progMotes, 'uTime'), clock);
+    gl.uniform1f(gl.getUniformLocation(progMotes, 'uDpr'), dpr);
+    gl.uniform2f(gl.getUniformLocation(progMotes, 'uParallax'), smoothPtrX, -smoothPtrY);
+    gl.drawArrays(gl.POINTS, 0, moteBuf.count);
+
+    // 4) Draw 3D Ruby Crystal Heart (true Z-depth test)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
 
@@ -455,14 +661,13 @@ const Scene3D = (() => {
     gl.uniform1f(gl.getUniformLocation(progHeart, 'uTime'), clock);
     gl.drawArrays(gl.TRIANGLES, 0, heartBuf.count);
 
-    // 3) Draw Dual 3D Tilted Orbital Rings (passes behind & in front of heart!)
+    // 5) Draw Dual 3D Tilted Orbital Rings & Sparks
     gl.useProgram(progRing);
     const uRingMVP = gl.getUniformLocation(progRing, 'uMVP');
     const uRingCol = gl.getUniformLocation(progRing, 'uColor');
     const uRingPt  = gl.getUniformLocation(progRing, 'uIsPoint');
     const uRingSz  = gl.getUniformLocation(progRing, 'uPointSize');
 
-    // Ring 1 (Gold)
     setTransform(mTmp, tx, ty, tz, 0.38 + smoothPtrY * 0.15, clock * 0.28, -0.34, cur.scale);
     mul4(mMVP, mProj, mTmp);
     bindAttr(progRing, 'aPos', ringBuf1.pos, 3);
@@ -472,7 +677,6 @@ const Scene3D = (() => {
     gl.uniform1f(uRingSz, 1.0);
     gl.drawArrays(gl.LINE_LOOP, 0, ringBuf1.count);
 
-    // Spark 1 on Ring 1
     const a1 = clock * 0.95;
     sparkData[0] = Math.cos(a1) * 1.56;
     sparkData[1] = 0;
@@ -485,7 +689,6 @@ const Scene3D = (() => {
     gl.uniform1f(uRingSz, 14.0 * dpr * cur.scale);
     gl.drawArrays(gl.POINTS, 0, 1);
 
-    // Ring 2 (Rose-violet)
     setTransform(mTmp, tx, ty, tz, -0.44 + smoothPtrY * 0.12, -clock * 0.22, 0.42, cur.scale);
     mul4(mMVP, mProj, mTmp);
     bindAttr(progRing, 'aPos', ringBuf2.pos, 3);
@@ -494,7 +697,6 @@ const Scene3D = (() => {
     gl.uniform1f(uRingPt, 0.0);
     gl.drawArrays(gl.LINE_LOOP, 0, ringBuf2.count);
 
-    // Spark 2 on Ring 2
     const a2 = -clock * 0.72 + 2.1;
     sparkData[3] = Math.cos(a2) * 1.88;
     sparkData[4] = 0;
@@ -514,14 +716,14 @@ const Scene3D = (() => {
     const dt = Math.min(50, now - lastTime) * 0.001;
     lastTime = now;
     clock += dt * (site.speed || 1);
-    drawFrame();
+    drawFrame(dt);
     raf = requestAnimationFrame(loop);
   }
 
   function start() {
     if (running || !gl) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      drawFrame();
+      drawFrame(0.016);
       return;
     }
     running = true;
@@ -588,7 +790,6 @@ const Scene3D = (() => {
       activeTab = tabId;
       const cam = TAB_CAMERAS[tabId] || TAB_CAMERAS.notlar;
       Object.assign(target, cam);
-      // Give a gentle spin impulse on tab switch for tactile 3D feel
       velY += 0.045;
     },
     setPaused(val) {
