@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#08091a">
   <title>Sen ve Ben · 2027</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/app.css?v=20261231182719568">
-  <link rel="stylesheet" href="css/album.css?v=1798730964886">
+  <link rel="stylesheet" href="css/app.css?v=20261231183125722">
+  <link rel="stylesheet" href="css/album.css?v=20261231183125722">
 </head>
 <body>
   <div id="album-night" aria-hidden="true"></div>
@@ -50,6 +50,12 @@
           <div class="card-title"><span>2026-2027</span><span>→</span></div>
           <p class="card-desc">Yeni yıla birlikte giriyoruz.</p>
         </button>
+
+        <button type="button" class="glass-card" data-goto="kalbimmm">
+          <div class="card-kicker">04 · KALBİM</div>
+          <div class="card-title"><span>Kalbimmm</span><span>→</span></div>
+          <p class="card-desc">Çiçeklerin ve mavi kalbin içinden doğan gizli anı.</p>
+        </button>
       </div>
     </section>
 
@@ -86,6 +92,20 @@
         <div class="flash27"></div>
       </div>
     </section>
+
+    <!-- KALBİMMM SEKMESİ -->
+    <section id="panel-kalbimmm" class="panel" role="tabpanel" aria-label="Kalbimmm" hidden>
+      <div class="kalbimmm-stage">
+        <canvas id="kalbimmm-canvas" aria-label="Çiçekler, mavi kalp ve koddan oluşan anı animasyonu"></canvas>
+        <div class="kalbimmm-hud">
+          <span id="kalbimmm-status" class="kalbimmm-status">// nefes alan çiçekler · mavi kalp</span>
+          <div class="kalbimmm-actions">
+            <button id="kalbimmm-next" type="button" class="kalbimmm-btn" title="Başka bir anıyı kodla">✦ Anı Değiştir</button>
+            <button id="kalbimmm-replay" type="button" class="kalbimmm-btn" title="Baştan oynat">↺</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <dialog id="lightbox" aria-label="Büyütülmüş anı">
@@ -98,11 +118,12 @@
     </footer>
   </dialog>
 
-  <script src="config/site-config.js?v=20261231182719568"></script>
-  <script src="config/photos.js?v=20261231182719568"></script>
-  <script src="js/scene3d.js?v=20261231182719568"></script>
-  <script src="js/album.js?v=1798730964886"></script>
-  <script src="js/app.js?v=1798730964886"></script>
+  <script src="config/site-config.js?v=20261231183125722"></script>
+  <script src="config/photos.js?v=20261231183125722"></script>
+  <script src="js/scene3d.js?v=20261231183125722"></script>
+  <script src="js/album.js?v=20261231183125722"></script>
+  <script src="js/kalbimmm.js?v=20261231183125722"></script>
+  <script src="js/app.js?v=20261231183125722"></script>
 </body>
 </html>
 

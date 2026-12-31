@@ -209,7 +209,13 @@
       }
       tick();
   }
-  document.addEventListener('visibilitychange',sync27);
+  document.addEventListener('visibilitychange', () => {
+    sync27();
+    if (window.Kalbimmm) {
+      if (document.hidden || activeTabId !== 'kalbimmm') window.Kalbimmm.stop();
+      else window.Kalbimmm.start();
+    }
+  });
   let activeTabId = 'home';
   function activateTab(id, pushHash = false) {
     if (!tabButtons.has(id)) id = 'home';
@@ -229,6 +235,11 @@
     setAlbum(id === 'anilar');
     if (pushHash) window.scrollTo(0,0);
     Scene3D.setTab(id);
+    Scene3D.setPaused(id === 'kalbimmm');
+    if (window.Kalbimmm) {
+      if (id === 'kalbimmm') window.Kalbimmm.start();
+      else window.Kalbimmm.stop();
+    }
     sync27();
 
     if (pushHash) {
