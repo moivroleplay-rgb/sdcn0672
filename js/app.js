@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const $ = (s, root = document) => root.querySelector(s);
   const isTouch = matchMedia('(pointer: coarse)').matches;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -320,7 +320,7 @@
             for(let i=0;i<60;i++){
               const spark=document.createElement('i'),angle=i*2.4,r=90+Math.random()*180;
               box.append(spark);
-              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{delay:850,fill:"none",duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
+              spark.animate([{opacity:1},{transform:'translate('+Math.cos(angle)*r+'px,'+Math.sin(angle)*r+'px) scale(.2)',opacity:0}],{delay:1450,fill:"none",duration:1400+Math.random()*1600,easing:'ease-out'}).onfinish=()=>spark.remove();
             }
           }
   }
@@ -433,3 +433,4 @@
     activateTab(tabButtons.has(h) ? h : 'home', false);
   });
 })();
+
