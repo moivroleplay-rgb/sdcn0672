@@ -78,7 +78,7 @@
     });
   }
 
-  // 3D Perspective Memories Gallery (initialized lazily when Anılar opens)
+  // 3D Hanging Fairy-Light Memories Gallery (initialized lazily when Anılar opens)
   const photos = site.photos && site.photos.length
     ? [...new Set(site.photos)]
     : Array.from({ length: 6 }, (_, i) => `assets/demo/${i}.svg`);
@@ -86,7 +86,12 @@
   let galleryInit = false;
   let curIdx = 0;
   let cards = [];
+  let dots = [];
+  let kickTimer = null;
+  const stringStage = $('#string-stage');
   const stage = $('#gallery-3d');
+  const fairyWrap = $('#fairy-lights');
+  const dotsWrap = $('#mem-dots');
   const counterEl = $('#gallery-count');
   const modal = $('#lightbox');
   const modalImg = $('#lightbox img');
@@ -94,42 +99,144 @@
 
   const fmt = (i, n) => `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
 
+  function buildFairyLights() {
+    if (!fairyWrap || fairyWrap.childElementCount) return;
+    const count = isTouch ? 11 : 17;
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count;
+      // Match SVG curve M 0,20 Q 600,94 1200,20 scaled to 110px height
+      const ySvg = (1 - t) * (1 - t) * 20 + 2 * (1 - t) * t * 94 + t * t * 20;
+      const yPx = (ySvg / 120) * 110 + 4;
+      const bulb = document.createElement('span');
+      bulb.className = 'fairy-bulb';
+      bulb.style.left = (t * 100).toFixed(2) + '%';
+      bulb.style.top = yPx.toFixed(1) + 'px';
+      bulb.style.setProperty('--dur', (2.4 + (i % 5) * 0.45).toFixed(2) + 's');
+      bulb.style.setProperty('--delay', (-(i * 0.37)).toFixed(2) + 's');
+      fairyWrap.append(bulb);
+    }
+  }
+
+  function kickSwing(dir) {
+    if (reduceMotion) return;
+    clearTimeout(kickTimer);
+    cards.forEach((slot, i) => {
+      const phys = slot.querySelector('.hang-physics');
+      if (!phys) return;
+      const mag = (i === curIdx ? 9.5 : 6.5) * -dir;
+      phys.style.setProperty('--kick', mag.toFixed(1) + 'deg');
+      phys.style.setProperty('--kick-y', (mag * 1.4).toFixed(1) + 'deg');
+    });
+    kickTimer = setTimeout(() => {
+      cards.forEach((slot) => {
+        const phys = slot.querySelector('.hang-physics');
+        if (!phys) return;
+        phys.style.setProperty('--kick', '0deg');
+        phys.style.setProperty('--kick-y', '0deg');
+      });
+    }, 170);
+  }
+
   function initGallery() {
     if (galleryInit) return;
     galleryInit = true;
+    buildFairyLights();
     stage.replaceChildren();
+    if (dotsWrap) dotsWrap.replaceChildren();
+
     cards = photos.map((src, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mem-card';
-      btn.setAttribute('aria-label', `Anı ${i + 1}`);
+      const slot = document.createElement('div');
+      slot.className = 'hang-slot';
+
+      const phys = document.createElement('div');
+      phys.className = 'hang-physics';
+
+      const swing = document.createElement('div');
+      swing.className = 'hang-swing';
+      swing.style.setProperty('--sway-dur', (4.1 + (i % 5) * 0.42).toFixed(2) + 's');
+      swing.style.setProperty('--sway-delay', (-(i * 0.85)).toFixed(2) + 's');
+      swing.style.setProperty('--sway-amp', (2.1 + (i % 4) * 0.42).toFixed(2) + 'deg');
+      swing.style.setProperty('--sway-y', (4.8 + (i % 3) * 1.6).toFixed(2) + 'deg');
+
+      const pin = document.createElement('div');
+      pin.className = 'clothespin';
+      pin.setAttribute('aria-hidden', 'true');
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'polaroid';
+      card.setAttribute('aria-label', `Anı ${i + 1}`);
+
+      const photoBox = document.createElement('div');
+      photoBox.className = 'polaroid-photo';
+
       const img = document.createElement('img');
       img.src = src;
       img.alt = `Anı ${i + 1}`;
       img.loading = 'lazy';
       img.decoding = 'async';
-      btn.append(img);
-      btn.addEventListener('click', () => {
-        if (i === curIdx) openModal(i);
-        else { curIdx = i; updateGallery(); }
+      photoBox.append(img);
+
+      const foot = document.createElement('div');
+      foot.className = 'polaroid-foot';
+      foot.innerHTML = `<span>Anı #${String(i + 1).padStart(2, '0')}</span><span class="p-badge">✦ ${site.year}</span>`;
+
+      card.append(photoBox, foot);
+      swing.append(pin, card);
+      phys.append(swing);
+      slot.append(phys);
+
+      card.addEventListener('click', () => {
+        if (i === curIdx) {
+          openModal(i);
+        } else {
+          const n = photos.length;
+          let diff = i - curIdx;
+          if (diff > n / 2) diff -= n;
+          if (diff < -n / 2) diff += n;
+          curIdx = i;
+          updateGallery();
+          kickSwing(diff > 0 ? 1 : -1);
+        }
       });
+
       if (!isTouch && !reduceMotion) {
-        btn.addEventListener('pointermove', (e) => {
+        card.addEventListener('pointermove', (e) => {
           if (i !== curIdx) return;
-          const r = btn.getBoundingClientRect();
+          const r = card.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width - 0.5;
           const y = (e.clientY - r.top) / r.height - 0.5;
-          btn.style.setProperty('--tilt-y', (x * 10).toFixed(2) + 'deg');
-          btn.style.setProperty('--tilt-x', (-y * 10).toFixed(2) + 'deg');
+          card.style.setProperty('--tilt-y', (x * 11).toFixed(2) + 'deg');
+          card.style.setProperty('--tilt-x', (-y * 9).toFixed(2) + 'deg');
         });
-        btn.addEventListener('pointerleave', () => {
-          btn.style.setProperty('--tilt-y', '0deg');
-          btn.style.setProperty('--tilt-x', '0deg');
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--tilt-y', '0deg');
+          card.style.setProperty('--tilt-x', '0deg');
         });
       }
-      stage.append(btn);
-      return btn;
+
+      stage.append(slot);
+      return slot;
     });
+
+    if (dotsWrap) {
+      dots = photos.map((_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'mem-dot';
+        d.setAttribute('aria-label', `Anı ${i + 1}`);
+        d.addEventListener('click', () => {
+          if (i === curIdx) return;
+          const dir = i > curIdx ? 1 : -1;
+          curIdx = i;
+          updateGallery();
+          kickSwing(dir);
+        });
+        dotsWrap.append(d);
+        return d;
+      });
+    }
+
     updateGallery();
   }
 
@@ -137,36 +244,40 @@
     const n = photos.length;
     if (!n) return;
     counterEl.textContent = fmt(curIdx, n);
-    cards.forEach((card, i) => {
+    cards.forEach((slot, i) => {
       let diff = i - curIdx;
       if (diff > n / 2) diff -= n;
       if (diff < -n / 2) diff += n;
 
-      if (diff === 0) card.dataset.pos = '0';
-      else if (diff === -1) card.dataset.pos = '-1';
-      else if (diff === 1) card.dataset.pos = '1';
-      else card.dataset.pos = diff < 0 ? 'hidden-left' : 'hidden-right';
+      if (diff === 0) slot.dataset.pos = '0';
+      else if (diff === -1) slot.dataset.pos = '-1';
+      else if (diff === 1) slot.dataset.pos = '1';
+      else if (diff === -2 && n >= 5) slot.dataset.pos = '-2';
+      else if (diff === 2 && n >= 5) slot.dataset.pos = '2';
+      else slot.dataset.pos = diff < 0 ? 'hidden-left' : 'hidden-right';
     });
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === curIdx));
   }
 
   function stepGallery(dir) {
     curIdx = (curIdx + dir + photos.length) % photos.length;
     updateGallery();
+    kickSwing(dir);
   }
 
   $('#prev-mem').addEventListener('click', () => stepGallery(-1));
   $('#next-mem').addEventListener('click', () => stepGallery(1));
 
-  // Touch swipe on 3D gallery
+  // Touch swipe on 3D hanging gallery
   let swipeStart = null;
-  stage.addEventListener('touchstart', (e) => {
+  (stringStage || stage).addEventListener('touchstart', (e) => {
     swipeStart = e.touches.length === 1 ? e.touches[0] : null;
   }, { passive: true });
-  stage.addEventListener('touchend', (e) => {
+  (stringStage || stage).addEventListener('touchend', (e) => {
     if (!swipeStart) return;
     const dx = swipeStart.clientX - e.changedTouches[0].clientX;
     const dy = swipeStart.clientY - e.changedTouches[0].clientY;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       stepGallery(dx > 0 ? 1 : -1);
     }
     swipeStart = null;
@@ -290,6 +401,7 @@
   function activateTab(id, pushHash = false) {
     if (!tabButtons.has(id)) id = 'home';
     activeTabId = id;
+    document.body.dataset.tab = id;
 
     tabButtons.forEach((btn, key) => {
       btn.setAttribute('aria-selected', String(key === id));
