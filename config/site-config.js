@@ -1,0 +1,46 @@
+const site = {
+  title: 'Bizim Anılarımız',
+  subtitle: 'Zaman geçse de bazı anlar hep bizimle kalır...',
+  year: '2027',
+  hero: {
+    eyebrow: '2027 · ÖZEL ALAN',
+    titleStart: 'Sen',
+    titleAccent: 've',
+    titleEnd: 'Ben',
+    lead: 'Anılar, notlar ve birlikte biriktireceğimiz her şey tek bir yerde.'
+  },
+  colors: {
+    night: '#08091a',
+    wine: '#61243e',
+    violet: '#3a225d',
+    pink: '#ffd1df',
+    gold: '#f5d6aa'
+  },
+  // Yeni sekme eklemek için buraya yeni bir nesne eklemeniz yeterli
+  tabs: [
+    { id: 'home', label: 'Başlangıç', icon: '✦' },
+    { id: 'anilar', label: 'Anılar', icon: '◈' },
+    { id: 'notlar', label: 'Notlar', icon: '✎' }
+  ],
+  // Notlar sekmesindeki kartlar (dilediğiniz gibi düzenleyebilirsiniz)
+  notes: [
+    {
+      tag: '2027',
+      title: 'Yeni Başlangıçlar',
+      text: 'Bu alan sekme sekme büyüyecek. İstediğimiz zaman yeni bölümler, şarkılar veya planlar ekleyebiliriz.'
+    },
+    {
+      tag: 'PLAN',
+      title: 'Birlikte Yapılacaklar',
+      text: 'Yeni yerler keşfetmek, daha çok fotoğraf biriktirmek ve her anın tadını çıkarmak.'
+    },
+    {
+      tag: 'YAKINDA',
+      title: 'Yeni Sekmeler',
+      text: 'Müzik listesi, özel tarihler veya mekan haritası gibi yeni sekmeler buraya kolayca eklenebilir.'
+    }
+  ],
+  fade: 500,
+  speed: 1,
+  photos: [] // Fotograflari-ekle.cmd ile config/photos.js otomatik doldurulur
+};
